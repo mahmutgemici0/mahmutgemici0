@@ -63,7 +63,7 @@
   #traces { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(7,9,11,.92) 20%, rgba(7,9,11,.35) 70%, rgba(7,9,11,.1));
+    background: radial-gradient(ellipse 55% 50% at 30% 50%, rgba(7,9,11,.85) 15%, rgba(7,9,11,.2) 65%, rgba(7,9,11,0));
   }
   .hero .wrap { position: relative; z-index: 1; padding-top: 56px; }
   .hero h1 {
@@ -422,7 +422,7 @@
         traces.push({ p, seg, L });
       }
     }
-    pulses = traces.filter(() => Math.random() < 0.35).map(tr => ({ tr, s: Math.random() * tr.L, v: 40 + Math.random() * 90 }));
+    pulses = traces.filter(() => Math.random() < 0.6).map(tr => ({ tr, s: Math.random() * tr.L, v: 40 + Math.random() * 90 }));
   }
 
   function pointAt(tr, s) {
@@ -433,16 +433,16 @@
 
   function drawBase() {
     ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 1.2; ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(227,154,79,0.16)";
+    ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(227,154,79,0.34)";
     for (const tr of traces) {
       ctx.beginPath(); ctx.moveTo(...tr.p[0]);
       for (let i = 1; i < tr.p.length; i++) ctx.lineTo(...tr.p[i]);
       ctx.stroke();
       // vias at both ends
       for (const q of [tr.p[0], tr.p[tr.p.length - 1]]) {
-        ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(227,154,79,0.35)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(227,154,79,0.6)"; ctx.fill();
       }
     }
   }
@@ -454,13 +454,27 @@
     for (const pu of pulses) {
       pu.s += pu.v * dt;
       if (pu.s > pu.tr.L + 60) pu.s = -20;
-      // glowing tail
-      for (let k = 0; k < 10; k++) {
-        const s = pu.s - k * 5;
-        if (s < 0 || s > pu.tr.L) continue;
-        const [x, y] = pointAt(pu.tr, s);
-        ctx.beginPath(); ctx.arc(x, y, k === 0 ? 2.4 : 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(72,240,180,${(1 - k / 10) * 0.85})`; ctx.fill();
+      // lit segment: the trace glows behind the signal, then a bright head
+      const tail = 70, s0 = Math.max(0, pu.s - tail), s1 = Math.min(pu.tr.L, pu.s);
+      if (s1 > s0) {
+        const a = pointAt(pu.tr, s0), b = pointAt(pu.tr, s1);
+        const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+        g.addColorStop(0, "rgba(72,240,180,0)"); g.addColorStop(1, "rgba(72,240,180,0.95)");
+        ctx.save();
+        ctx.strokeStyle = g; ctx.lineWidth = 2.4;
+        ctx.shadowColor = "rgba(72,240,180,0.9)"; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(...a);
+        for (let s = s0 + 4; s < s1; s += 4) ctx.lineTo(...pointAt(pu.tr, s));
+        ctx.lineTo(...b); ctx.stroke();
+        ctx.restore();
+      }
+      if (pu.s >= 0 && pu.s <= pu.tr.L) {
+        const [x, y] = pointAt(pu.tr, pu.s);
+        ctx.save();
+        ctx.shadowColor = "#48f0b4"; ctx.shadowBlur = 18;
+        ctx.fillStyle = "#d9fff1";
+        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
     }
     requestAnimationFrame(frame);
