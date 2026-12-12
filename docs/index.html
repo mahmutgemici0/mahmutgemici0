@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mahmut Gemici — Data Scientist · Machine Learning for Semiconductors</title>
+<meta name="description" content="Mahmut Gemici builds machine learning systems that find nanometer-scale defects in SEM images of semiconductor wafers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090b;
+    --bg-2: #0d1114;
+    --line: #1c2329;
+    --text: #e6e9ea;
+    --muted: #8a959c;
+    --copper: #e39a4f;
+    --copper-dim: #6b4524;
+    --signal: #48f0b4;
+    --defect: #ff5a5f;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  ::selection { background: var(--copper); color: var(--bg); }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+  .label::before { content: "// "; color: var(--copper-dim); }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 10;
+    backdrop-filter: blur(10px);
+    background: rgba(7, 9, 11, .7);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .logo { font-family: var(--mono); font-weight: 700; font-size: 14px; text-decoration: none; }
+  .logo span { color: var(--signal); }
+  nav ul { display: flex; gap: 28px; list-style: none; }
+  nav ul a { font-family: var(--mono); font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav ul a:hover { color: var(--text); }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; }
+  #traces { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(7,9,11,.92) 20%, rgba(7,9,11,.35) 70%, rgba(7,9,11,.1));
+  }
+  .hero .wrap { position: relative; z-index: 1; padding-top: 56px; }
+  .hero h1 {
+    font-size: clamp(44px, 8vw, 96px);
+    line-height: .98;
+    font-weight: 700;
+    letter-spacing: -.035em;
+    margin: 20px 0 24px;
+  }
+  .hero h1 .thin { color: var(--muted); font-weight: 400; }
+  .tagline { font-size: clamp(18px, 2.2vw, 22px); max-width: 560px; color: #c3cacd; }
+  .tagline em { font-style: normal; color: var(--signal); }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px;
+    font-family: var(--mono); font-size: 13px;
+  }
+  .chip {
+    border: 1px solid var(--line); background: rgba(13,17,20,.8);
+    padding: 7px 12px; border-radius: 4px; color: var(--muted);
+  }
+  .chip b { color: var(--text); font-weight: 500; }
+  .cta { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--mono); font-size: 14px; text-decoration: none;
+    padding: 12px 20px; border-radius: 4px; border: 1px solid var(--copper);
+    transition: background .2s, color .2s;
+  }
+  .btn.primary { background: var(--copper); color: var(--bg); font-weight: 700; }
+  .btn.primary:hover { background: #f2b170; }
+  .btn:not(.primary):hover { background: rgba(227,154,79,.12); }
+  .scroll-hint {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 1;
+    font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .2em;
+  }
+
+  /* ---------- sections ---------- */
+  section.block { padding: 120px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.02em; line-height: 1.1; margin: 14px 0 18px; }
+  .lede { color: var(--muted); max-width: 620px; font-size: 18px; }
+
+  /* ---------- featured work ---------- */
+  .work { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; margin-top: 56px; }
+  .wafer-card {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 24px;
+    position: relative;
+  }
+  .wafer-head, .wafer-foot {
+    display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .wafer-head .live { color: var(--signal); }
+  .wafer-head .live::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--signal); margin-right: 7px; animation: blink 1.4s infinite;
+  }
+  @keyframes blink { 50% { opacity: .2; } }
+  #wafer { display: block; width: 100%; aspect-ratio: 1; margin: 18px 0; }
+  .wafer-foot { flex-wrap: wrap; gap: 6px 16px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; }
+  .steps { list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; padding: 18px 0 18px 56px; position: relative; border-bottom: 1px dashed var(--line); }
+  .steps li::before {
+    content: "0" counter(s); position: absolute; left: 0; top: 18px;
+    font-family: var(--mono); font-size: 13px; color: var(--copper);
+    border: 1px solid var(--copper-dim); padding: 2px 7px; border-radius: 3px;
+  }
+  .steps h3 { font-size: 18px; font-weight: 500; }
+  .steps p { color: var(--muted); font-size: 15px; }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .stack span { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: #b9c2c6; }
+
+  /* ---------- die / cores ---------- */
+  .die {
+    margin-top: 56px; position: relative;
+    border: 1px solid var(--copper-dim); border-radius: 6px; padding: 28px;
+    background:
+      linear-gradient(var(--bg-2), var(--bg-2)) padding-box,
+      repeating-linear-gradient(90deg, transparent 0 22px, rgba(227,154,79,.18) 22px 24px);
+  }
+  /* bond pads around the die edge */
+  .die::before, .die::after {
+    content: ""; position: absolute; left: 24px; right: 24px; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--copper-dim) 0 10px, transparent 10px 26px);
+  }
+  .die::before { top: 8px; }
+  .die::after { bottom: 8px; }
+  .die-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0; }
+  .core {
+    border: 1px solid var(--line); background: var(--bg); border-radius: 4px; padding: 20px;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .core:hover { border-color: var(--signal); transform: translateY(-3px); box-shadow: 0 0 0 1px rgba(72,240,180,.15), 0 12px 40px -12px rgba(72,240,180,.25); }
+  .core .id { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .core .id b { color: var(--signal); font-weight: 400; }
+  .core h3 { font-size: 19px; margin: 16px 0 8px; font-weight: 500; }
+  .core p { font-size: 14px; color: var(--muted); }
+  .bus {
+    grid-column: 1 / -1; border: 1px dashed var(--copper-dim); border-radius: 4px; padding: 14px 18px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center;
+  }
+  .bus b { color: var(--copper); font-weight: 500; }
+
+  /* ---------- feed ---------- */
+  .feed { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+  .feed h3 { font-family: var(--mono); font-size: 13px; color: var(--muted); font-weight: 400; margin-bottom: 12px; letter-spacing: .08em; }
+  .feed ul { list-style: none; }
+  .feed a {
+    display: flex; gap: 14px; align-items: baseline; text-decoration: none;
+    padding: 16px 0; border-bottom: 1px solid var(--line); transition: color .2s, padding .2s;
+  }
+  .feed a:hover { color: var(--signal); padding-left: 8px; }
+  .feed .tag { font-family: var(--mono); font-size: 11px; color: var(--copper); flex: none; width: 44px; }
+
+  /* ---------- about / contact ---------- */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 40px; }
+  .about p { color: #c3cacd; margin-bottom: 16px; font-size: 17px; }
+  .term {
+    background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
+    font-family: var(--mono); font-size: 13px; overflow: hidden;
+  }
+  .term .bar { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .term .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .term pre { padding: 18px; white-space: pre-wrap; color: #b9c2c6; line-height: 1.75; }
+  .term .k { color: var(--copper); } .term .s { color: var(--signal); } .term .c { color: #56636b; }
+
+  footer { border-top: 1px solid var(--line); padding: 100px 0 48px; }
+  footer h2 { max-width: 700px; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin: 36px 0 80px; }
+  .fine { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 12px; color: #56636b; }
+
+  /* ---------- reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .no-js .reveal { opacity: 1; transform: none; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    .work, .about, .feed { grid-template-columns: 1fr; gap: 40px; }
+    .die-grid { grid-template-columns: 1fr 1fr; }
+    nav ul { display: none; }
+    section.block { padding: 88px 0; }
+  }
+  @media (max-width: 520px) {
+    .die-grid { grid-template-columns: 1fr; }
+    .die { padding: 24px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body class="no-js">
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">mahmut<span>.</span>gemici</a>
+    <ul>
+      <li><a href="#work">work</a></li>
+      <li><a href="#cores">skills</a></li>
+      <li><a href="#feed">writing</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="traces" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="label">Data Scientist @ Intel</div>
+    <h1>Mahmut<br>Gemici<span class="thin">.</span></h1>
+    <p class="tagline">I teach machines to find <em>nanometer-scale defects</em> in semiconductor wafers. I work where machine learning, software and silicon meet.</p>
+    <div class="meta">
+      <span class="chip"><b>ML</b> · computer vision</span>
+      <span class="chip"><b>SEM</b> · defect detection</span>
+      <span class="chip"><b>SW</b> · Python, FastAPI, Docker</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#work">See the work →</a>
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL ↓</div>
+</header>
+
+<main>
+  <section class="block" id="work">
+    <div class="wrap">
+      <div class="label reveal">Featured work</div>
+      <h2 class="reveal">Machine-learning defect classification<br>in SEM images</h2>
+      <p class="lede reveal">Modern chips have features only a few nanometers wide. A single particle or scratch can kill a die. I build computer-vision models that look at scanning-electron-microscope images, find what doesn't belong and classify it, so engineers fix root causes sooner.</p>
+
+      <div class="work">
+        <div class="wafer-card reveal">
+          <div class="wafer-head"><span class="live">inspecting</span><span id="scan-count">die 000 / 000</span></div>
+          <canvas id="wafer" aria-label="Animated wafer map showing dies being inspected and defects flagged"></canvas>
+          <div class="wafer-foot">
+            <span class="legend"><i style="background:#1f2a30"></i>pending</span>
+            <span class="legend"><i style="background:#2a6b55"></i>pass</span>
+            <span class="legend"><i style="background:var(--defect)"></i>defect</span>
+            <span id="last-defect">—</span>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <ol class="steps">
+            <li><h3>Image</h3><p>High-resolution SEM captures of wafer regions: noisy, grayscale, and nothing like everyday photos.</p></li>
+            <li><h3>Detect</h3><p>Models locate anomalies down to a few pixels across, robust to imaging drift and pattern changes.</p></li>
+            <li><h3>Classify</h3><p>Each defect is labelled (particle, scratch, bridge, void…) so it traces back to a process step.</p></li>
+            <li><h3>Serve</h3><p>Packaged as containerised APIs so inference fits into real engineering workflows.</p></li>
+          </ol>
+          <div class="stack">
+            <span>Python</span><span>PyTorch</span><span>OpenCV</span><span>scikit-learn</span><span>FastAPI</span><span>Docker</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cores">
+    <div class="wrap">
+      <div class="label reveal">Skills · die layout</div>
+      <h2 class="reveal">Four cores, one chip.</h2>
+      <p class="lede reveal">What I bring to a team, laid out like a block diagram.</p>
+
+      <div class="die reveal">
+        <div class="die-grid">
+          <div class="core"><div class="id"><span>CORE 0</span><b>● active</b></div><h3>Computer Vision</h3><p>Detection, segmentation and classification on imagery that doesn't look like ImageNet.</p></div>
+          <div class="core"><div class="id"><span>CORE 1</span><b>● active</b></div><h3>Machine Learning</h3><p>From data curation and labelling strategy to training, evaluation and iteration.</p></div>
+          <div class="core"><div class="id"><span>CORE 2</span><b>● active</b></div><h3>Software Engineering</h3><p>Clean Python, APIs with FastAPI, containers with Docker. Models that ship.</p></div>
+          <div class="core"><div class="id"><span>CORE 3</span><b>● active</b></div><h3>Semiconductor Domain</h3><p>Fluent in wafers, dies, inspection and yield, the context that makes the ML useful.</p></div>
+          <div class="bus"><b>SHARED BUS</b><span>teaching · YouTube</span><span>writing · Medium</span><span>making · 3D printing</span><span>advising · study abroad</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="feed">
+    <div class="wrap">
+      <div class="label reveal">Output stream</div>
+      <h2 class="reveal">Videos &amp; writing</h2>
+      <p class="lede reveal">I explain computer vision in two-minute bites, and write about ML and engineering.</p>
+
+      <div class="feed">
+        <div class="reveal">
+          <h3>YOUTUBE</h3>
+          <ul>
+            <li><a href="https://www.youtube.com/watch?v=_iKvvdIaD1M"><span class="tag">CV·01</span>Computer Vision in 2 Minutes: OpenCV 101 — Image Rotation</a></li>
+            <li><a href="https://www.youtube.com/watch?v=ndO8rwDTKs8"><span class="tag">CV·02</span>Computer Vision in 2 Minutes: OpenCV 101 — Image Annotation</a></li>
+            <li><a href="https://www.youtube.com/watch?v=qcCDvuUDJsk"><span class="tag">CV·03</span>Computer Vision in 2 Minutes: OpenCV 101 — Image Settings</a></li>
+            <li><a href="https://www.youtube.com/c/MahmutGemici"><span class="tag">ALL</span>Browse the channel →</a></li>
+          </ul>
+        </div>
+        <div class="reveal">
+          <h3>MEDIUM</h3>
+          <ul>
+            <li><a href="https://medium.com/@mahmutgemici7"><span class="tag">BLOG</span>Notes on machine learning and engineering →</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about">
+    <div class="wrap">
+      <div class="label reveal">About</div>
+      <div class="about">
+        <div class="reveal">
+          <h2>Code by day,<br>filament by night.</h2>
+          <p>I'm a data scientist working on machine-learning-based defect classification and detection for semiconductor manufacturing. I like problems where the data is messy, the stakes are physical and a better model has a measurable effect on real hardware.</p>
+          <p>Outside work I'm usually 3D printing something. It's the same loop as ML: design, test, fail, iterate. Happy to talk about studying abroad, too.</p>
+        </div>
+        <div class="term reveal" aria-label="Profile summary as code">
+          <div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="k">class</span> <span class="s">Mahmut</span>:
+    role     = <span class="s">"Data Scientist"</span>
+    focus    = [<span class="s">"computer vision"</span>, <span class="s">"semiconductors"</span>]
+    learning = [<span class="s">"FastAPI"</span>, <span class="s">"Docker"</span>]
+    ask_me   = [<span class="s">"study abroad"</span>, <span class="s">"machine learning"</span>]
+
+    <span class="k">def</span> <span class="s">weekend</span>(self):
+        <span class="k">return</span> <span class="s">"3D printing"</span>  <span class="c"># as much as coding</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="label">I/O · contact</div>
+    <h2>Building something at the edge of ML and hardware? Let's talk.</h2>
+    <div class="links">
+      <a class="btn primary" href="mailto:mahmut.gemici@icloud.com">Email</a>
+      <a class="btn" href="https://www.linkedin.com/in/mgemici/">LinkedIn</a>
+      <a class="btn" href="https://www.youtube.com/c/MahmutGemici">YouTube</a>
+      <a class="btn" href="https://twitter.com/mahmutgemicii">Twitter</a>
+      <a class="btn" href="https://github.com/mahmutgemici0">GitHub</a>
+    </div>
+    <div class="fine">
+      <span>© <span id="yr">2026</span> Mahmut Gemici. Personal site; views are my own.</span>
+      <span>fabricated with HTML, CSS &amp; a little canvas</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  document.body.classList.remove("no-js");
+  document.getElementById("yr").textContent = new Date().getFullYear();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- scroll reveal ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  /* ---------- hero: routed circuit traces with travelling signals ---------- */
+  const cv = document.getElementById("traces");
+  const ctx = cv.getContext("2d");
+  const G = 28; // routing grid pitch (px)
+  let W, H, traces = [], pulses = [];
+
+  function buildTraces() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    traces = [];
+    const cols = Math.ceil(W / G), rows = Math.ceil(H / G);
+    const used = new Set();
+    const n = Math.round((cols * rows) / 22);
+    for (let t = 0; t < n; t++) {
+      let x = Math.floor(Math.random() * cols), y = Math.floor(Math.random() * rows);
+      if (used.has(x + "," + y)) continue;
+      // Manhattan routing with occasional 45° jogs, like a metal layer
+      const dirs = [[1,0],[0,1],[-1,0],[0,-1]];
+      let d = dirs[Math.floor(Math.random() * 4)];
+      const pts = [[x, y]];
+      const len = 4 + Math.floor(Math.random() * 18);
+      for (let i = 0; i < len; i++) {
+        if (Math.random() < 0.18) {
+          const diag = [d[0] || (Math.random() < .5 ? 1 : -1), d[1] || (Math.random() < .5 ? 1 : -1)];
+          x += diag[0]; y += diag[1];
+          d = Math.random() < .5 ? [diag[0], 0] : [0, diag[1]];
+        } else { x += d[0]; y += d[1]; }
+        const k = x + "," + y;
+        if (x < 0 || y < 0 || x > cols || y > rows || used.has(k)) break;
+        used.add(k); pts.push([x, y]);
+      }
+      if (pts.length > 3) {
+        const p = pts.map(([a, b]) => [a * G + G / 2, b * G + G / 2]);
+        let L = 0; const seg = [0];
+        for (let i = 1; i < p.length; i++) { L += Math.hypot(p[i][0] - p[i-1][0], p[i][1] - p[i-1][1]); seg.push(L); }
+        traces.push({ p, seg, L });
+      }
+    }
+    pulses = traces.filter(() => Math.random() < 0.35).map(tr => ({ tr, s: Math.random() * tr.L, v: 40 + Math.random() * 90 }));
+  }
+
+  function pointAt(tr, s) {
+    let i = 1; while (i < tr.seg.length - 1 && tr.seg[i] < s) i++;
+    const a = tr.p[i-1], b = tr.p[i], f = (s - tr.seg[i-1]) / (tr.seg[i] - tr.seg[i-1] || 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+
+  function drawBase() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1.2; ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(227,154,79,0.16)";
+    for (const tr of traces) {
+      ctx.beginPath(); ctx.moveTo(...tr.p[0]);
+      for (let i = 1; i < tr.p.length; i++) ctx.lineTo(...tr.p[i]);
+      ctx.stroke();
+      // vias at both ends
+      for (const q of [tr.p[0], tr.p[tr.p.length - 1]]) {
+        ctx.beginPath(); ctx.arc(q[0], q[1], 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(227,154,79,0.35)"; ctx.fill();
+      }
+    }
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    drawBase();
+    for (const pu of pulses) {
+      pu.s += pu.v * dt;
+      if (pu.s > pu.tr.L + 60) pu.s = -20;
+      // glowing tail
+      for (let k = 0; k < 10; k++) {
+        const s = pu.s - k * 5;
+        if (s < 0 || s > pu.tr.L) continue;
+        const [x, y] = pointAt(pu.tr, s);
+        ctx.beginPath(); ctx.arc(x, y, k === 0 ? 2.4 : 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(72,240,180,${(1 - k / 10) * 0.85})`; ctx.fill();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildTraces(); if (reduced) drawBase(); }, 150); });
+  buildTraces();
+  if (reduced) drawBase(); else requestAnimationFrame(frame);
+
+  /* ---------- wafer map: dies inspected one by one, defects flagged ---------- */
+  const wc = document.getElementById("wafer");
+  const wx = wc.getContext("2d");
+  const N = 15; // dies per row
+  const classes = ["particle", "scratch", "bridge", "void", "residue"];
+  const countEl = document.getElementById("scan-count");
+  const lastEl = document.getElementById("last-defect");
+  let dies = [], idx = 0, S;
+
+  function buildWafer() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    S = wc.clientWidth;
+    wc.width = S * dpr; wc.height = S * dpr;
+    wx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dies = [];
+    const c = N / 2;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      // keep dies whose corners all fall inside the wafer edge
+      const corners = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]];
+      if (corners.every(([a, b]) => Math.hypot(a - c, b - c) <= c - 0.15)) {
+        dies.push({ i, j, state: 0, cls: Math.random() < 0.09 ? classes[Math.floor(Math.random() * classes.length)] : null });
+      }
+    }
+    idx = 0;
+  }
+
+  function drawWafer(scanY) {
+    const pad = 6, R = S / 2 - pad, cell = (S - pad * 2) / N;
+    wx.clearRect(0, 0, S, S);
+    // wafer disc + notch
+    wx.beginPath(); wx.arc(S / 2, S / 2, R, Math.PI * 0.53, Math.PI * 2.47);
+    wx.lineTo(S / 2, S / 2 + R - 10); wx.closePath();
+    wx.fillStyle = "#0a0e10"; wx.fill();
+    wx.strokeStyle = "rgba(227,154,79,0.5)"; wx.lineWidth = 1.5; wx.stroke();
+    for (const d of dies) {
+      const x = pad + d.i * cell, y = pad + d.j * cell;
+      wx.fillStyle = d.state === 0 ? "#1f2a30" : d.cls ? "#ff5a5f" : "#2a6b55";
+      wx.fillRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
+      if (d.state && d.cls) {
+        wx.strokeStyle = "rgba(255,90,95,0.45)"; wx.lineWidth = 1;
+        wx.strokeRect(x - 1.5, y - 1.5, cell + 3, cell + 3);
+      }
+    }
+    if (scanY != null) {
+      const g = wx.createLinearGradient(0, scanY - 30, 0, scanY);
+      g.addColorStop(0, "rgba(72,240,180,0)"); g.addColorStop(1, "rgba(72,240,180,0.22)");
+      wx.fillStyle = g; wx.fillRect(pad, scanY - 30, S - pad * 2, 30);
+      wx.fillStyle = "rgba(72,240,180,0.9)"; wx.fillRect(pad, scanY, S - pad * 2, 1.5);
+    }
+  }
+
+  function updateLabels(lastDefect) {
+    const pad = (n) => String(n).padStart(3, "0");
+    countEl.textContent = `die ${pad(idx)} / ${pad(dies.length)}`;
+    if (lastDefect) lastEl.textContent = `last: ${lastDefect.cls} @ (${lastDefect.i},${lastDefect.j})`;
+  }
+
+  function stepWafer() {
+    if (idx >= dies.length) { setTimeout(() => { buildWafer(); lastEl.textContent = "—"; stepWafer(); }, 2200); return; }
+    const d = dies[idx++]; d.state = 1;
+    const cell = (S - 12) / N;
+    drawWafer(6 + (d.j + 1) * cell);
+    updateLabels(d.cls ? d : null);
+    setTimeout(stepWafer, d.cls ? 260 : 45);
+  }
+
+  buildWafer();
+  if (reduced) {
+    dies.forEach(d => d.state = 1); idx = dies.length;
+    drawWafer(null);
+    const ds = dies.filter(d => d.cls);
+    updateLabels(ds[ds.length - 1]);
+  } else {
+    // start when the card scrolls into view
+    const wio = new IntersectionObserver(es => { if (es[0].isIntersecting) { wio.disconnect(); stepWafer(); } });
+    drawWafer(null); updateLabels(); wio.observe(wc);
+  }
+  addEventListener("resize", () => { const old = S; S = wc.clientWidth; if (S !== old) { buildWafer(); drawWafer(null); } });
+})();
+</script>
+</body>
+</html>
