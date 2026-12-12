@@ -134,6 +134,26 @@
   .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
   .stack span { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; color: #b9c2c6; }
 
+  .work.rev > :first-child { order: 2; }
+  .agent-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-family: var(--mono); font-size: 12.5px; }
+  .agent-card .wafer-head { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  #agent-log { list-style: none; padding: 14px 18px; min-height: 392px; }
+  #agent-log li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; line-height: 1.5; animation: logIn .35s ease both; }
+  @keyframes logIn { from { opacity: 0; transform: translateX(-6px); } }
+  #agent-log .k { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; padding-top: 1px; }
+  #agent-log .t { color: #c3cacd; overflow-wrap: anywhere; }
+  #agent-log .t code { color: var(--signal); }
+  #agent-log .t .dim { color: var(--muted); }
+  .k-trigger { color: var(--defect); } .k-observe { color: #7fb2ff; } .k-reason { color: #c49bff; }
+  .k-auto { color: var(--signal); } .k-ask { color: var(--copper); } .k-report { color: var(--muted); }
+  .approval { margin-top: 8px; border: 1px solid var(--copper-dim); background: rgba(227,154,79,.07); border-radius: 4px; padding: 10px 12px; }
+  .approval .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .approval button { font: inherit; font-size: 11.5px; padding: 4px 12px; border-radius: 3px; cursor: pointer; border: 1px solid var(--copper); background: transparent; color: var(--copper); }
+  .approval button.ok { background: var(--copper); color: var(--bg); font-weight: 700; }
+  .approval button:disabled { opacity: .45; cursor: default; }
+  .approval .status { color: var(--muted); }
+  .approval .status.done { color: var(--signal); }
+
   /* ---------- die / cores ---------- */
   .die {
     margin-top: 56px; position: relative;
@@ -201,6 +221,8 @@
 
   /* ---------- responsive ---------- */
   @media (max-width: 900px) {
+    .work.rev > :first-child { order: 0; }
+    #agent-log li { grid-template-columns: 1fr; gap: 0; }
     .work, .about, .feed { grid-template-columns: 1fr; gap: 40px; }
     .die-grid { grid-template-columns: 1fr 1fr; }
     nav ul { display: none; }
@@ -235,10 +257,11 @@
   <div class="wrap">
     <div class="label">Data Scientist @ Intel</div>
     <h1>Mahmut<br>Gemici<span class="thin">.</span></h1>
-    <p class="tagline">I teach machines to find <em>nanometer-scale defects</em> in semiconductor wafers. I work where machine learning, software and silicon meet.</p>
+    <p class="tagline">I build machine learning that finds <em>nanometer-scale defects</em> in semiconductor wafers, and <em>AI agents</em> that help engineers work out why. I work where ML, software and silicon meet.</p>
     <div class="meta">
       <span class="chip"><b>ML</b> · computer vision</span>
       <span class="chip"><b>SEM</b> · defect detection</span>
+      <span class="chip"><b>AGENTS</b> · LangChain, human-in-the-loop</span>
       <span class="chip"><b>SW</b> · Python, FastAPI, Docker</span>
     </div>
     <div class="cta">
@@ -252,7 +275,7 @@
 <main>
   <section class="block" id="work">
     <div class="wrap">
-      <div class="label reveal">Featured work</div>
+      <div class="label reveal">Featured work · 01</div>
       <h2 class="reveal">Machine-learning defect classification<br>in SEM images</h2>
       <p class="lede reveal">Modern chips have features only a few nanometers wide. A single particle or scratch can kill a die. I build computer-vision models that look at scanning-electron-microscope images, find what doesn't belong and classify it, so engineers fix root causes sooner.</p>
 
@@ -280,6 +303,35 @@
           </div>
         </div>
       </div>
+
+      <div class="label reveal" style="margin-top:130px">Featured work · 02 <span style="color:var(--signal)">· new</span></div>
+      <h2 class="reveal">An agentic harness for<br>root-cause analysis</h2>
+      <p class="lede reveal">Troubleshooting means digging through logs, metrics and history before anyone can act. I'm building a LangChain agent that investigates on its own, proposes a root cause and takes action. Safe, routine fixes run automatically. Anything consequential waits for a human to approve it.</p>
+
+      <div class="work rev">
+        <div class="agent-card reveal" aria-label="Illustrative agent run: the agent investigates an alert, fixes a low-risk issue automatically and asks for human approval before a higher-risk action">
+          <div class="wafer-head"><span class="live">rca-agent</span><span id="agent-run">illustrative run</span></div>
+          <ol id="agent-log">
+            <li><span class="k k-trigger">trigger</span><span class="t">alert: inspection queue backing up on <code>tool-07</code></span></li>
+            <li><span class="k k-observe">observe</span><span class="t"><code>query_logs(tool="tool-07", window="2h")</code></span></li>
+            <li><span class="k k-reason">reason</span><span class="t">recipe change at 09:14 lines up with longer scan times</span></li>
+            <li><span class="k k-auto">act · auto</span><span class="t"><code>restart_stuck_jobs()</code> <span class="dim">low risk, done ✓</span></span></li>
+            <li><span class="k k-ask">act · ask</span><span class="t"><code>rollback_recipe(v41 → v40)</code><div class="approval"><span class="status">needs approval from an engineer</span></div></span></li>
+          </ol>
+        </div>
+
+        <div class="reveal">
+          <ol class="steps">
+            <li><h3>Observe</h3><p>Pulls the evidence through tools: logs, metrics, recent changes and past incidents.</p></li>
+            <li><h3>Reason</h3><p>Forms and tests root-cause hypotheses, and keeps a trail of why it concluded what it did.</p></li>
+            <li><h3>Act</h3><p>Low-risk, well-understood fixes run on their own, which cuts troubleshooting time.</p></li>
+            <li><h3>Ask</h3><p>Higher-impact actions stop for human approval. The engineer stays in control.</p></li>
+          </ol>
+          <div class="stack">
+            <span>Python</span><span>LangChain</span><span>LLM tool calling</span><span>human-in-the-loop</span><span>FastAPI</span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -292,10 +344,10 @@
       <div class="die reveal">
         <div class="die-grid">
           <div class="core"><div class="id"><span>CORE 0</span><b>● active</b></div><h3>Computer Vision</h3><p>Detection, segmentation and classification on imagery that doesn't look like ImageNet.</p></div>
-          <div class="core"><div class="id"><span>CORE 1</span><b>● active</b></div><h3>Machine Learning</h3><p>From data curation and labelling strategy to training, evaluation and iteration.</p></div>
+          <div class="core"><div class="id"><span>CORE 1</span><b>● active</b></div><h3>ML &amp; AI Agents</h3><p>From data curation and model training to LLM agents with tools, guardrails and human approval.</p></div>
           <div class="core"><div class="id"><span>CORE 2</span><b>● active</b></div><h3>Software Engineering</h3><p>Clean Python, APIs with FastAPI, containers with Docker. Models that ship.</p></div>
           <div class="core"><div class="id"><span>CORE 3</span><b>● active</b></div><h3>Semiconductor Domain</h3><p>Fluent in wafers, dies, inspection and yield, the context that makes the ML useful.</p></div>
-          <div class="bus"><b>SHARED BUS</b><span>teaching · YouTube</span><span>writing · Medium</span><span>making · 3D printing</span><span>advising · study abroad</span></div>
+          <div class="bus"><b>SHARED BUS</b><span>teaching · YouTube</span><span>writing · Medium</span><span>growing · Learn Italian with Ines</span><span>making · 3D printing</span><span>advising · study abroad</span></div>
         </div>
       </div>
     </div>
@@ -333,19 +385,21 @@
       <div class="about">
         <div class="reveal">
           <h2>Code by day,<br>filament by night.</h2>
-          <p>I'm a data scientist working on machine-learning-based defect classification and detection for semiconductor manufacturing. I like problems where the data is messy, the stakes are physical and a better model has a measurable effect on real hardware.</p>
-          <p>Outside work I'm usually 3D printing something. It's the same loop as ML: design, test, fail, iterate. Happy to talk about studying abroad, too.</p>
+          <p>I'm a data scientist in semiconductor manufacturing. I build models for defect classification and detection, and lately agents that speed up troubleshooting. I like problems where the data is messy, the stakes are physical and a better model has a measurable effect on real hardware.</p>
+          <p>Outside work, my wife Ines and I are growing her channel, <strong>Learn Italian with Ines</strong>. She teaches, and we build the setup and automations behind it together.</p>
+          <p>The rest of the time I'm usually 3D printing something. It's the same loop as ML: design, test, fail, iterate. Happy to talk about studying abroad, too.</p>
         </div>
         <div class="term reveal" aria-label="Profile summary as code">
           <div class="bar"><i></i><i></i><i></i></div>
 <pre><span class="k">class</span> <span class="s">Mahmut</span>:
     role     = <span class="s">"Data Scientist"</span>
-    focus    = [<span class="s">"computer vision"</span>, <span class="s">"semiconductors"</span>]
-    learning = [<span class="s">"FastAPI"</span>, <span class="s">"Docker"</span>]
+    focus    = [<span class="s">"computer vision"</span>, <span class="s">"AI agents"</span>, <span class="s">"semiconductors"</span>]
+    stack    = [<span class="s">"LangChain"</span>, <span class="s">"FastAPI"</span>, <span class="s">"Docker"</span>]
     ask_me   = [<span class="s">"study abroad"</span>, <span class="s">"machine learning"</span>]
 
     <span class="k">def</span> <span class="s">weekend</span>(self):
-        <span class="k">return</span> <span class="s">"3D printing"</span>  <span class="c"># as much as coding</span></pre>
+        <span class="k">return</span> [<span class="s">"Learn Italian with Ines"</span>,  <span class="c"># with my wife</span>
+                <span class="s">"3D printing"</span>]</pre>
         </div>
       </div>
     </div>
@@ -484,6 +538,64 @@
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildTraces(); if (reduced) drawBase(); }, 150); });
   buildTraces();
   if (reduced) drawBase(); else requestAnimationFrame(frame);
+
+  /* ---------- agent console: replay an illustrative RCA run ---------- */
+  const log = document.getElementById("agent-log");
+  const runEl = document.getElementById("agent-run");
+  const STEPS = [
+    ["trigger", "alert: inspection queue backing up on <code>tool-07</code>"],
+    ["observe", '<code>query_logs(tool="tool-07", window="2h")</code> <span class="dim">→ 412 lines</span>'],
+    ["observe", '<code>get_change_history(tool="tool-07")</code> <span class="dim">→ recipe v41 at 09:14</span>'],
+    ["reason", "hypothesis: recipe v41 raised scan time per die, so the queue grew <span class=\"dim\">(confidence 0.82)</span>"],
+    ["auto", '<code>restart_stuck_jobs()</code> <span class="dim">low risk, done ✓</span>'],
+    ["ask", '<code>rollback_recipe(v41 → v40)</code>'],
+    ["report", "RCA summary and evidence posted to the ticket"],
+  ];
+  const KLABEL = { trigger: "trigger", observe: "observe", reason: "reason", auto: "act · auto", ask: "act · ask", report: "report" };
+  let run = 412;
+
+  function addLine([k, html]) {
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="k k-${k}">${KLABEL[k]}</span><span class="t">${html}</span>`;
+    log.appendChild(li);
+    return li;
+  }
+
+  function approvalBox(li, onDone) {
+    const box = document.createElement("div");
+    box.className = "approval";
+    box.innerHTML = '<span class="status">⏸ waiting for engineer approval…</span><div class="row"><button class="ok" type="button">Approve</button><button type="button">Reject</button></div>';
+    li.querySelector(".t").appendChild(box);
+    const status = box.querySelector(".status"), btns = box.querySelectorAll("button");
+    let settled = false;
+    const settle = (ok, who) => {
+      if (settled) return; settled = true;
+      btns.forEach(b => b.disabled = true);
+      status.className = "status" + (ok ? " done" : "");
+      status.textContent = ok ? `✓ approved by ${who}, rolled back to v40` : `✕ rejected by ${who}, escalated to on-call`;
+      setTimeout(onDone, 900);
+    };
+    btns[0].onclick = () => settle(true, "you");
+    btns[1].onclick = () => settle(false, "you");
+    setTimeout(() => settle(true, "engineer"), 3200); // auto-approve if the visitor doesn't click
+  }
+
+  function playAgent() {
+    log.innerHTML = ""; runEl.textContent = `run #${String(++run).padStart(4, "0")} · illustrative`;
+    let i = 0;
+    const next = () => {
+      if (i >= STEPS.length) { setTimeout(playAgent, 4000); return; }
+      const step = STEPS[i++], li = addLine(step);
+      if (step[0] === "ask") approvalBox(li, next);
+      else setTimeout(next, step[0] === "reason" ? 1400 : 900);
+    };
+    next();
+  }
+
+  if (!reduced) {
+    const aio = new IntersectionObserver(es => { if (es[0].isIntersecting) { aio.disconnect(); playAgent(); } }, { threshold: 0.3 });
+    aio.observe(log);
+  }
 
   /* ---------- wafer map: dies inspected one by one, defects flagged ---------- */
   const wc = document.getElementById("wafer");
