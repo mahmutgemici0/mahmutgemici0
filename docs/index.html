@@ -24,7 +24,7 @@
     --sans: "Space Grotesk", system-ui, sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -201,9 +201,22 @@
   /* ---------- about / contact ---------- */
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 40px; }
   .about p { color: #c3cacd; margin-bottom: 16px; font-size: 17px; }
-  .about .ines { display: flex; flex-wrap: wrap; gap: 10px; }
-  .about .ines a { font-family: var(--mono); font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--signal); transition: border-color .2s; }
-  .about .ines a:hover { border-color: var(--signal); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 26px; }
+  .facts span { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 3px; color: #c3cacd; }
+  .ines-card { margin-top: 56px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 28px; }
+  .ines-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 24px; }
+  .ines-head h3 { font-size: 24px; font-weight: 500; }
+  .ines-total { font-family: var(--mono); color: var(--muted); font-size: 13px; }
+  .ines-total b { color: var(--signal); font-size: 22px; font-weight: 700; margin-right: 6px; }
+  .ines-card > p { color: var(--muted); margin: 8px 0 22px; max-width: 640px; }
+  .socials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .socials a { display: block; text-decoration: none; border: 1px solid var(--line); background: var(--bg); border-radius: 4px; padding: 18px; transition: border-color .2s, transform .2s; }
+  .socials a:hover { border-color: var(--signal); transform: translateY(-2px); }
+  .socials .n { font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; display: block; }
+  .socials .p { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .socials .p::after { content: " ↗"; color: var(--copper); }
+  .ines-meta { font-family: var(--mono); font-size: 11.5px; color: #56636b; margin-top: 14px; }
+  @media (max-width: 700px) { .socials { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .term {
     background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
     font-family: var(--mono); font-size: 13px; overflow: hidden;
@@ -211,7 +224,7 @@
   .term .bar { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
   .term .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
   .term pre { padding: 18px; white-space: pre-wrap; color: #b9c2c6; line-height: 1.75; }
-  .term .k { color: var(--copper); } .term .s { color: var(--signal); } .term .c { color: #56636b; }
+  .term .k { color: var(--copper); } .term .n { color: #c49bff; } .term .s { color: var(--signal); } .term .c { color: #56636b; }
 
   footer { border-top: 1px solid var(--line); padding: 100px 0 48px; }
   footer h2 { max-width: 700px; }
@@ -229,10 +242,13 @@
     #agent-log li { grid-template-columns: 1fr; gap: 0; }
     .work, .about, .feed { grid-template-columns: 1fr; gap: 40px; }
     .die-grid { grid-template-columns: 1fr 1fr; }
-    nav ul { display: none; }
+    nav ul { gap: 14px; }
+    nav ul a { font-size: 12px; }
     section.block { padding: 88px 0; }
   }
   @media (max-width: 520px) {
+    .logo { display: none; }
+    nav .wrap { justify-content: center; }
     .die-grid { grid-template-columns: 1fr; }
     .die { padding: 24px 16px; }
   }
@@ -251,6 +267,7 @@
       <li><a href="#work">work</a></li>
       <li><a href="#cores">skills</a></li>
       <li><a href="#feed">writing</a></li>
+      <li><a href="#about">about</a></li>
       <li><a href="#contact">contact</a></li>
     </ul>
   </div>
@@ -388,15 +405,11 @@
       <div class="label reveal">About</div>
       <div class="about">
         <div class="reveal">
-          <h2>Code by day,<br>filament by night.</h2>
+          <h2>Engineer, husband,<br>dad, immigrant.</h2>
+          <div class="facts"><span>husband</span><span>dad of one daughter</span><span>immigrant</span><span>maker</span></div>
           <p>I'm a data scientist in semiconductor manufacturing. I build models for defect classification and detection, and lately agents that speed up troubleshooting. I like problems where the data is messy, the stakes are physical and a better model has a measurable effect on real hardware.</p>
-          <p>Outside work, my wife Ines and I are growing her channel, <strong>Learn Italian with Ines</strong>. She teaches, and we build the setup and automations behind it together.</p>
-          <p class="ines">
-            <a href="https://www.youtube.com/channel/UCnHI4eyPpqo3eeojy9TvOJQ">YouTube</a>
-            <a href="https://www.instagram.com/ines.tutoring/">Instagram</a>
-            <a href="https://www.tiktok.com/@ines.tutoring">TikTok</a>
-          </p>
-          <p>The rest of the time I'm usually 3D printing something. It's the same loop as ML: design, test, fail, iterate. Happy to talk about studying abroad, too.</p>
+          <p>Outside work, I'm a husband. My wife Ines and I are growing her channel, <a href="#ines"><strong>Learn Italian with Ines</strong></a>. She teaches, and we build the setup and automations behind it together.</p>
+          <p>I'm a dad to our daughter, and an immigrant who has been through the visa and study-abroad maze myself, so I'm always happy to help others through it. Any time that's left goes into 3D printing. It's the same loop as ML: design, test, fail, iterate.</p>
         </div>
         <div class="term reveal" aria-label="Profile summary as code">
           <div class="bar"><i></i><i></i><i></i></div>
@@ -405,11 +418,27 @@
     focus    = [<span class="s">"computer vision"</span>, <span class="s">"AI agents"</span>, <span class="s">"semiconductors"</span>]
     stack    = [<span class="s">"LangChain"</span>, <span class="s">"FastAPI"</span>, <span class="s">"Docker"</span>]
     ask_me   = [<span class="s">"study abroad"</span>, <span class="s">"machine learning"</span>]
+    family   = {<span class="s">"wife"</span>: <span class="s">"Ines"</span>, <span class="s">"daughter"</span>: <span class="n">1</span>}
 
     <span class="k">def</span> <span class="s">weekend</span>(self):
         <span class="k">return</span> [<span class="s">"Learn Italian with Ines"</span>,  <span class="c"># with my wife</span>
                 <span class="s">"3D printing"</span>]</pre>
         </div>
+      </div>
+
+      <div class="ines-card reveal" id="ines">
+        <div class="ines-head">
+          <h3>Learn Italian with Ines</h3>
+          <span class="ines-total"><b id="ines-total">5.7M+</b>followers across platforms</span>
+        </div>
+        <p>Ines teaches Italian to learners around the world. I build the setup and automations behind the channel.</p>
+        <div class="socials">
+          <a href="https://www.youtube.com/c/LearnItalianwithInes"><span class="n" data-stat="youtube">246K</span><span class="p">YouTube</span></a>
+          <a href="https://www.instagram.com/ines.tutoring/"><span class="n" data-stat="instagram">1.7M</span><span class="p">Instagram</span></a>
+          <a href="https://www.tiktok.com/@ines.tutoring"><span class="n" data-stat="tiktok">1.1M</span><span class="p">TikTok</span></a>
+          <a href="https://www.facebook.com/ines.tutoring/"><span class="n" data-stat="facebook">2.7M</span><span class="p">Facebook</span></a>
+        </div>
+        <div class="ines-meta" id="ines-meta">Approximate counts as of Dec 2026</div>
       </div>
     </div>
   </section>
@@ -444,6 +473,8 @@
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+  // safety net: some embedded viewers never report intersections, so never leave content hidden
+  setTimeout(() => document.querySelectorAll(".reveal:not(.in)").forEach(el => el.classList.add("in")), 2500);
 
   /* ---------- hero: routed circuit traces with travelling signals ---------- */
   const cv = document.getElementById("traces");
@@ -547,6 +578,29 @@
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildTraces(); if (reduced) drawBase(); }, 150); });
   buildTraces();
   if (reduced) drawBase(); else requestAnimationFrame(frame);
+
+  /* ---------- follower counts from stats.json (refreshed daily by a GitHub Action) ---------- */
+  const fmt = n => n >= 1e6 ? (Math.floor(n / 1e5) / 10).toString().replace(/\.0$/, "") + "M"
+                 : n >= 1e3 ? Math.floor(n / 1e3) + "K" : String(n);
+  fetch("stats.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => {
+      let total = 0;
+      for (const [k, v] of Object.entries(d.platforms || {})) {
+        const n = Number(v.count);
+        if (!Number.isFinite(n)) continue;
+        total += n;
+        const el = document.querySelector(`[data-stat="${k}"]`);
+        if (el) el.textContent = fmt(n);
+      }
+      document.getElementById("ines-total").textContent = fmt(total) + "+";
+      const dt = new Date(String(d.updated) + "T12:00:00");
+      if (!isNaN(dt)) {
+        const when = dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        document.getElementById("ines-meta").textContent = (d.source === "api" ? "Live counts, updated " : "Approximate counts as of ") + when;
+      }
+    })
+    .catch(() => {}); // keep the counts written into the page
 
   /* ---------- agent console: replay an illustrative RCA run ---------- */
   const log = document.getElementById("agent-log");

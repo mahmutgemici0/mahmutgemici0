@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-12",
+  "source": "manual",
+  "platforms": {
+    "youtube": {
+      "count": 246000,
+      "source": "manual"
+    },
+    "instagram": {
+      "count": 1700000,
+      "source": "manual"
+    },
+    "tiktok": {
+      "count": 1100000,
+      "source": "manual"
+    },
+    "facebook": {
+      "count": 2700000,
+      "source": "manual"
+    }
+  }
+}
