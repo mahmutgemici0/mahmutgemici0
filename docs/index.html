@@ -201,6 +201,9 @@
   /* ---------- about / contact ---------- */
   .about { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 40px; }
   .about p { color: #c3cacd; margin-bottom: 16px; font-size: 17px; }
+  .about .ines { display: flex; flex-wrap: wrap; gap: 10px; }
+  .about .ines a { font-family: var(--mono); font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--signal); transition: border-color .2s; }
+  .about .ines a:hover { border-color: var(--signal); }
   .term {
     background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px;
     font-family: var(--mono); font-size: 13px; overflow: hidden;
@@ -348,7 +351,7 @@
           <div class="core"><div class="id"><span>CORE 1</span><b>● active</b></div><h3>ML &amp; AI Agents</h3><p>From data curation and model training to LLM agents with tools, guardrails and human approval.</p></div>
           <div class="core"><div class="id"><span>CORE 2</span><b>● active</b></div><h3>Software Engineering</h3><p>Clean Python, APIs with FastAPI, containers with Docker. Models that ship.</p></div>
           <div class="core"><div class="id"><span>CORE 3</span><b>● active</b></div><h3>Semiconductor Domain</h3><p>Fluent in wafers, dies, inspection and yield, the context that makes the ML useful.</p></div>
-          <div class="bus"><b>SHARED BUS</b><span>teaching · YouTube</span><span>writing · Medium</span><span>growing · Learn Italian with Ines</span><span>making · 3D printing</span><span>advising · study abroad</span></div>
+          <div class="bus"><b>SHARED BUS</b><span>teaching · YouTube</span><span>writing · Medium</span><a href="https://www.youtube.com/channel/UCnHI4eyPpqo3eeojy9TvOJQ" style="text-decoration:none">growing · Learn Italian with Ines ↗</a><span>making · 3D printing</span><span>advising · study abroad</span></div>
         </div>
       </div>
     </div>
@@ -388,6 +391,11 @@
           <h2>Code by day,<br>filament by night.</h2>
           <p>I'm a data scientist in semiconductor manufacturing. I build models for defect classification and detection, and lately agents that speed up troubleshooting. I like problems where the data is messy, the stakes are physical and a better model has a measurable effect on real hardware.</p>
           <p>Outside work, my wife Ines and I are growing her channel, <strong>Learn Italian with Ines</strong>. She teaches, and we build the setup and automations behind it together.</p>
+          <p class="ines">
+            <a href="https://www.youtube.com/channel/UCnHI4eyPpqo3eeojy9TvOJQ">YouTube</a>
+            <a href="https://www.instagram.com/ines.tutoring/">Instagram</a>
+            <a href="https://www.tiktok.com/@ines.tutoring">TikTok</a>
+          </p>
           <p>The rest of the time I'm usually 3D printing something. It's the same loop as ML: design, test, fail, iterate. Happy to talk about studying abroad, too.</p>
         </div>
         <div class="term reveal" aria-label="Profile summary as code">
